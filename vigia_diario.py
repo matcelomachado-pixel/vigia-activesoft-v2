@@ -16,9 +16,9 @@ import requests
 from cryptography.fernet import Fernet
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-try: 
+try:
     ssl._create_default_https_context = ssl._create_unverified_context
-except AttributeError: 
+except AttributeError:
     pass
 
 SPREADSHEET_ID = '17XZfEUKiiryGJgj_nXdQ7gXzdByEwsZ7ecax44ZeJmc'
@@ -37,6 +37,7 @@ MAPA_TURMAS = {
     "7º ANO A": "7° ANO A", "7° ANO A": "7° ANO A", "7º A": "7° ANO A", "7° A": "7° ANO A", "7 ANO A": "7° ANO A", "7A": "7° ANO A", "7": "7° ANO A", "M2FERNODIAS_7A": "7° ANO A",
     "7º ANO B": "7º ANO B", "7° ANO B": "7º ANO B", "7º B": "7º ANO B", "7° B": "7º ANO B", "7 ANO B": "7º ANO B", "7B": "7º ANO B", "M2FERNODIAS_7B": "7º ANO B"
 }
+
 JS_REACT_SETTER = """
     let elemento = arguments[0];
     let valor = arguments[1];
@@ -60,7 +61,7 @@ def avisar_telegram(chat_id, mensagem):
 def conectar_sheets():
     for tentativa in range(6):
         try:
-            creds = ServiceAccountCredentials.from_json_keyfile_name("credenciais.json", SCOPE) 
+            creds = ServiceAccountCredentials.from_json_keyfile_name("credenciais.json", SCOPE)
             client = gspread.authorize(creds)
             return client.open_by_key(SPREADSHEET_ID)
         except Exception as e:
@@ -205,10 +206,10 @@ def lancar_ocorrencias(navegador, wait, aula):
                         
                     if num_t in texto_turma:
                         match = False
-                        if letra_t: 
+                        if letra_t:
                             if texto_turma.endswith(letra_t):
                                 match = True
-                        else: 
+                        else:
                             if "SÉRIE" in texto_turma or "SERIE" in texto_turma:
                                 match = True
                             
@@ -218,7 +219,7 @@ def lancar_ocorrencias(navegador, wait, aula):
                             time.sleep(0.5)
                             if not checkbox.is_selected():
                                 navegador.execute_script("arguments[0].click();", checkbox)
-                            break 
+                            break
             except Exception:
                 pass
 
@@ -319,7 +320,7 @@ def lancar_faltas(navegador, wait, aula, etapa_atual):
             try:
                 navegador.switch_to.default_content()
                 inps = navegador.find_elements(By.XPATH, "//input[contains(@id, 'react-select') or @aria-autocomplete='list']")
-                if not inps: 
+                if not inps:
                     frames = navegador.find_elements(By.TAG_NAME, "iframe") + navegador.find_elements(By.TAG_NAME, "frame")
                     for f in frames:
                         navegador.switch_to.default_content()
@@ -373,12 +374,12 @@ def lancar_faltas(navegador, wait, aula, etapa_atual):
                         navegador.execute_script("arguments[0].dispatchEvent(new KeyboardEvent('keydown', {'key': 'ArrowDown'}));", inp)
                         time.sleep(0.5)
                         navegador.execute_script("arguments[0].dispatchEvent(new KeyboardEvent('keydown', {'key': 'Enter'}));", inp)
-                time.sleep(2.5) 
+                time.sleep(2.5)
             except Exception as e:
                 print(f"   [Frequência] ⚠️ Falha ao preencher filtro {idx}: {e}")
 
-        preencher_select_blindado(1, curso)        
-        preencher_select_blindado(2, serie_busca)       
+        preencher_select_blindado(1, curso)
+        preencher_select_blindado(2, serie_busca)
         preencher_select_blindado(3, turma_exata)
         
         print("   [Frequência] Analisando filtros dinâmicos de disciplina...")
@@ -417,7 +418,7 @@ def lancar_faltas(navegador, wait, aula, etapa_atual):
             navegador.execute_script("arguments[0].click();", botao_consultar)
             
             print("   [Frequência] Aguardando lista de alunos carregar...")
-            time.sleep(6) 
+            time.sleep(6)
             check_swal_alert(navegador, "Frequência")
             
         except Exception as e:
@@ -429,15 +430,15 @@ def lancar_faltas(navegador, wait, aula, etapa_atual):
             navegador.execute_script("arguments[0].scrollIntoView({block: 'center'});", botao_alvo)
             time.sleep(0.5)
             try:
-                botao_alvo.click() 
+                botao_alvo.click()
             except Exception:
-                navegador.execute_script("arguments[0].click();", botao_alvo) 
-            time.sleep(1) 
+                navegador.execute_script("arguments[0].click();", botao_alvo)
+            time.sleep(1)
             
             xpath = f"//*[normalize-space(text())='{texto_opcao}']"
             opcoes = navegador.find_elements(By.XPATH, xpath)
             for op in reversed(opcoes):
-                if op.is_displayed(): 
+                if op.is_displayed():
                     try:
                         op.click()
                         return
@@ -456,7 +457,7 @@ def lancar_faltas(navegador, wait, aula, etapa_atual):
             wait.until(EC.presence_of_element_located((By.XPATH, "//tbody/tr")))
             botao_mestre = navegador.find_element(By.XPATH, "(//button[contains(@class, 'Toggle__ToggleButton')])[1]")
             clicar_opcao_tabela(botao_mestre, "Presente")
-            time.sleep(3) 
+            time.sleep(3)
         except Exception:
             raise Exception("A tabela não carregou. Verifique se a Etapa ou Data estão liberadas pela escola.")
             
@@ -480,7 +481,7 @@ def lancar_faltas(navegador, wait, aula, etapa_atual):
                             linha_alvo = linhas[0]
                             
                     if not linha_alvo:
-                        indice_linha = int(num) + 1 
+                        indice_linha = int(num) + 1
                         xpath_linha_indice = f"(//tbody/tr)[{indice_linha}]"
                         linha_alvo = navegador.find_element(By.XPATH, xpath_linha_indice)
                         
@@ -534,7 +535,7 @@ def lancar_notas(navegador, wait, nota_info):
         
         navegador.execute_script("arguments[0].focus();", input_escondido)
         input_escondido.send_keys(nota_info['etapa'])
-        time.sleep(1.5) 
+        time.sleep(1.5)
         
         opcoes = navegador.find_elements(By.XPATH, f"//div[text()='{nota_info['etapa']}']")
         if opcoes:
@@ -547,8 +548,8 @@ def lancar_notas(navegador, wait, nota_info):
         time.sleep(1.5)
         
         btn_consultar = wait.until(EC.presence_of_element_located((By.XPATH, "//button[contains(., 'Consultar')]")))
-        navegador.execute_script("arguments[0].click();", btn_consultar) 
-        time.sleep(3) 
+        navegador.execute_script("arguments[0].click();", btn_consultar)
+        time.sleep(3)
 
         # 2. INSERIR NOVA AVALIAÇÃO
         btn_inserir = wait.until(EC.presence_of_element_located((By.XPATH, "//*[contains(text(), 'Inserir avaliação')] | //*[name()='svg' and contains(@class, 'FaseNota')]")))
@@ -557,7 +558,7 @@ def lancar_notas(navegador, wait, nota_info):
 
         btn_nova = wait.until(EC.presence_of_element_located((By.XPATH, "//a[contains(text(), 'Nova avaliação')]")))
         navegador.execute_script("arguments[0].click();", btn_nova)
-        time.sleep(1.5) 
+        time.sleep(1.5)
         
         # 3. PREENCHER POP-UP
         input_nome = wait.until(EC.presence_of_element_located((By.XPATH, "//input[contains(@class, 'Input-sg8yoa-0') and not(@readonly)]")))
@@ -591,7 +592,7 @@ def lancar_notas(navegador, wait, nota_info):
                 break
                 
         if indice_coluna_alvo == -1:
-            indice_coluna_alvo = len(cabecalhos_provas) - 1 
+            indice_coluna_alvo = len(cabecalhos_provas) - 1
         
         for numero_aluno, nota in nota_info['notas_alunos'].items():
             try:
@@ -608,6 +609,7 @@ def lancar_notas(navegador, wait, nota_info):
 
     except Exception as e:
         raise e
+
 # ================= MOTOR CENTRAL =================
 def vigiar():
     print("="*60)
@@ -634,9 +636,9 @@ def vigiar():
                         pass # Se falhar, usa o valor original para não quebrar cadastros antigos
                         
                     usuarios_cadastrados[str(row[0]).strip()] = {
-                        "nome": str(row[1]).strip(), 
+                        "nome": str(row[1]).strip(),
                         "codigo": str(row[3]).strip(),
-                        "login": str(row[4]).strip(), 
+                        "login": str(row[4]).strip(),
                         "senha": senha_banco,
                         "aba_config": str(row[6]).strip()
                     }
@@ -697,12 +699,12 @@ def vigiar():
                     col_disciplina = i
             
             if col_id_prof == -1:
-                continue 
+                continue
             
             for indice, row in enumerate(dados_brutos[1:]):
-                linha_sheets = indice + 2 
+                linha_sheets = indice + 2
                 while len(row) < max(len(cabecalhos_reg), 15):
-                    row.append("") 
+                    row.append("")
                     
                 linha_dict = {}
                 for i in range(min(len(cabecalhos_reg), len(row))):
@@ -741,25 +743,25 @@ def vigiar():
                         aulas_por_prof[id_prof] = []
                         
                     aulas_por_prof[id_prof].append({
-                        "aba": aba, 
-                        "linha_planilha": linha_sheets, 
-                        "col_status_diario": col_diario + 1, 
+                        "aba": aba,
+                        "linha_planilha": linha_sheets,
+                        "col_status_diario": col_diario + 1,
                         "status_diario": st_diario,
-                        "col_status_ocorrencia": col_ocorrencia + 1, 
+                        "col_status_ocorrencia": col_ocorrencia + 1,
                         "status_ocorrencia": st_ocor,
-                        "col_status_falta": col_falta + 1, 
+                        "col_status_falta": col_falta + 1,
                         "status_falta": st_falta,
-                        "turma": turma_nome, 
+                        "turma": turma_nome,
                         "data": data_aula,
-                        "resumo": str(linha_dict.get("RESUMO", "")).strip(), 
+                        "resumo": str(linha_dict.get("RESUMO", "")).strip(),
                         "para_casa": str(linha_dict.get("PARA CASA", "")).strip(),
-                        "nao_fez": str(linha_dict.get("NAO_FEZ", "")).strip(), 
+                        "nao_fez": str(linha_dict.get("NAO_FEZ", "")).strip(),
                         "tarefa_nao_feita": str(linha_dict.get("TAREFA_NAO_FEITA", "")).strip(),
-                        "faltas": str(linha_dict.get("FALTAS", "")).strip(), 
-                        "tipo_lancamento": st_falta, 
+                        "faltas": str(linha_dict.get("FALTAS", "")).strip(),
+                        "tipo_lancamento": st_falta,
                         "disciplina": disciplina_texto,
-                        "curso_ativo": curso_ativo, 
-                        "serie_ativo": serie_ativo, 
+                        "curso_ativo": curso_ativo,
+                        "serie_ativo": serie_ativo,
                         "turma_ativa": turma_ativa,
                         "mapa_alunos": mapa_alunos_turma
                     })
@@ -802,12 +804,12 @@ def vigiar():
                         notas_por_prof[id_prof] = []
                         
                     notas_por_prof[id_prof].append({
-                        "aba": aba, 
-                        "turma": turma_nome, 
+                        "aba": aba,
+                        "turma": turma_nome,
                         "coluna_planilha": col_idx + 1,
-                        "nome_prova": str(dados[0][col_idx]).strip(), 
+                        "nome_prova": str(dados[0][col_idx]).strip(),
                         "data_prova": data_prova_crua,
-                        "valor_prova": str(dados[4][col_idx]).strip(), 
+                        "valor_prova": str(dados[4][col_idx]).strip(),
                         "notas_alunos": notas_alunos,
                         "disciplina": disciplina_prova
                     })
@@ -858,7 +860,7 @@ def vigiar():
                 pass
             
             navegador = webdriver.Chrome(options=chrome_options)
-            wait = WebDriverWait(navegador, 10) 
+            wait = WebDriverWait(navegador, 10)
             
             try:
                 navegador.get("https://siga02.activesoft.com.br/portal_eb_professor/")
@@ -872,7 +874,7 @@ def vigiar():
                     WebDriverWait(navegador, 3).until(EC.element_to_be_clickable((By.XPATH, "//img[@alt='Activesoft Logo']"))).click()
                     time.sleep(2)
                 except Exception:
-                    pass 
+                    pass
                 
                 # --- PROCESSA AS AULAS ---
                 for aula in minhas_aulas:
@@ -896,20 +898,24 @@ def vigiar():
                         achar_e_clicar(navegador, "//button[contains(text(), 'Exibir') or text()='Exibir']", tempo_espera=3)
                         time.sleep(3)
 
-                       # 🔥 MAPA EXCLUSIVO PARA O ECRÃ DE NOTAS (Ignora os códigos técnicos do MAPA_TURMAS)
-                       # O diário lê o nome exato puxado pelo vigia_scan na coluna "TURMA_ACTIVESOFT"
-                        turma_busca = aula['turma_ativa'].strip()
+                        # Busca multi-variação (código técnico, nome do vigia_scan, com '°' e com 'º')
+                        turma_oficial = aula['turma_ativa'].strip()
+                        turma_grau = turma_oficial.replace("º", "°")
+                        turma_ord = turma_oficial.replace("°", "º")
+                        turma_busca = MAPA_TURMAS.get(turma_oficial.upper(), MAPA_TURMAS.get(aula['turma'].upper().strip(), turma_oficial))
                         disciplina_busca = aula.get('disciplina', '').strip().upper()
                         
+                        cond_turma = f"(contains(text(), '{turma_busca}') or contains(text(), '{turma_oficial}') or contains(text(), '{turma_grau}') or contains(text(), '{turma_ord}'))"
+                        
                         if disciplina_busca:
-                            xpath_diario = f"//*[contains(text(), '{turma_busca}')]/ancestor::tr[contains(translate(., 'áéíóúãõç', 'AEIOUAOC'), '{disciplina_busca}')]//a[contains(text(), 'Diário de classe')] | //*[contains(text(), '{turma_busca}')]/ancestor::div[contains(@class, 'card')][contains(translate(., 'áéíóúãõç', 'AEIOUAOC'), '{disciplina_busca}')]//a[contains(text(), 'Diário de classe')]"
+                            xpath_diario = f"//*[{cond_turma}]/ancestor::tr[contains(translate(., 'áéíóúãõç', 'AEIOUAOC'), '{disciplina_busca}')]//a[contains(text(), 'Diário de classe')] | //*[{cond_turma}]/ancestor::div[contains(@class, 'card')][contains(translate(., 'áéíóúãõç', 'AEIOUAOC'), '{disciplina_busca}')]//a[contains(text(), 'Diário de classe')]"
                         else:
-                            xpath_diario = f"//*[contains(text(), '{turma_busca}')]/ancestor::tr//a[contains(text(), 'Diário de classe')] | //*[contains(text(), '{turma_busca}')]/ancestor::div[contains(@class, 'card')]//a[contains(text(), 'Diário de classe')]"
+                            xpath_diario = f"//*[{cond_turma}]/ancestor::tr//a[contains(text(), 'Diário de classe')] | //*[{cond_turma}]/ancestor::div[contains(@class, 'card')]//a[contains(text(), 'Diário de classe')]"
                         
                         if not achar_e_clicar(navegador, xpath_diario, tempo_espera=5):
                             raise Exception(f"Turma '{turma_busca}' (Disc: {disciplina_busca}) não foi achada.")
                             
-                        time.sleep(5) 
+                        time.sleep(5)
                         
                         if aula['status_diario'] in ["Pendente", "Pendente_Nova"]:
                             try:
@@ -1006,7 +1012,7 @@ def vigiar():
                                     navegador.execute_script("arguments[0].scrollIntoView({block: 'center'});", linha_alvo)
                                     time.sleep(1)
                                     navegador.execute_script("arguments[0].click();", botao_alvo)
-                                    time.sleep(2) 
+                                    time.sleep(2)
                                     
                                     caixas_texto = linha_alvo.find_elements(By.TAG_NAME, "textarea")
                                     if len(caixas_texto) >= 2:
@@ -1030,7 +1036,7 @@ def vigiar():
                                 try:
                                     navegador.switch_to.alert.accept()
                                     raise Exception("Alerta nativo de sistema do navegador.")
-                                except Exception as e_a: 
+                                except Exception as e_a:
                                     if "Alerta nativo" in str(e_a):
                                         raise e_a
                                 
@@ -1095,7 +1101,7 @@ def vigiar():
                         achar_e_clicar(navegador, "//button[contains(text(), 'Exibir') or text()='Exibir']", tempo_espera=3)
                         time.sleep(3)
 
-                        # Puxa o nome exato da turma que o vigia_scan já gravou na aba 'registros_' correspondente
+                        # Puxa o nome exato da turma na aba 'registros_' correspondente + busca multi-variação
                         nome_da_aba = nota['turma'].strip()
                         try:
                             aba_reg_correspondente = planilha.worksheet(f"registros_{nome_da_aba}")
@@ -1106,10 +1112,12 @@ def vigiar():
                         except Exception:
                             turma_oficial = nome_da_aba.upper()
 
-                        turma_busca = MAPA_TURMAS.get(turma_oficial.upper(), turma_oficial)
+                        turma_grau = turma_oficial.replace("º", "°")
+                        turma_ord = turma_oficial.replace("°", "º")
+                        turma_busca = MAPA_TURMAS.get(turma_oficial.upper(), MAPA_TURMAS.get(nome_da_aba.upper(), turma_oficial))
                         disciplina_busca = nota.get('disciplina', '').strip().upper()
                         
-                        cond_turma = f"(contains(text(), '{turma_oficial}') or contains(text(), '{turma_busca}'))"
+                        cond_turma = f"(contains(text(), '{turma_busca}') or contains(text(), '{turma_oficial}') or contains(text(), '{turma_grau}') or contains(text(), '{turma_ord}'))"
                         
                         if disciplina_busca:
                             xpath_notas = f"//*[{cond_turma}]/ancestor::tr[contains(translate(., 'áéíóúãõç', 'AEIOUAOC'), '{disciplina_busca}')]//*[contains(text(), 'Digitação de notas')] | //*[{cond_turma}]/ancestor::div[contains(@class, 'card')][contains(translate(., 'áéíóúãõç', 'AEIOUAOC'), '{disciplina_busca}')]//*[contains(text(), 'Digitação de notas')]"
@@ -1119,9 +1127,10 @@ def vigiar():
                         if not achar_e_clicar(navegador, xpath_notas, tempo_espera=5):
                             raise Exception(f"Turma '{turma_busca}' não foi achada na tela de notas.")
                             
-                        time.sleep(6) 
+                        time.sleep(6)
                         
-                        nota['etapa'] = etapa_atual 
+                        # 🔥 Correção mantida: Injetando a etapa atual no pacote antes de lançar
+                        nota['etapa'] = etapa_atual
                         
                         lancar_notas(navegador, wait, nota)
                         
