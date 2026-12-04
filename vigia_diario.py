@@ -698,7 +698,7 @@ def vigiar():
                 if "DISCIPLINA" in c:
                     col_disciplina = i
             
-                if col_id_prof == -1:
+            if col_id_prof == -1:
                 continue
 
             # 🔒 TRAVA POR ABA: se houver qualquer "Processando" nesta aba, pula a aba inteira
@@ -715,7 +715,6 @@ def vigiar():
                 print(f"⏭️ Aba '{aba.title}' já está em processamento. Pulando para a próxima...")
                 continue
 
-            
             for indice, row in enumerate(dados_brutos[1:]):
                 linha_sheets = indice + 2
                 while len(row) < max(len(cabecalhos_reg), 15):
@@ -786,15 +785,14 @@ def vigiar():
             turma_nome = aba.title.replace("Notas_", "")
             dados = safe_get_values(aba)
             
-        if len(dados) < 7:
-           continue
+            if len(dados) < 7:
+                continue
 
             # 🔒 TRAVA POR ABA (NOTAS): se qualquer prova da aba estiver "Processando", pula a aba inteira
             if any("Processando" in str(st) for st in dados[2]):
                 print(f"⏭️ Aba '{aba.title}' já está em processamento. Pulando para a próxima...")
                 continue
 
-            
             for col_idx, status in enumerate(dados[2]):
                 if str(status).strip() == "Pendente":
                     id_prof = str(dados[1][col_idx]).strip()
